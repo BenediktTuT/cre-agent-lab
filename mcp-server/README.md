@@ -29,6 +29,8 @@ mcp dev mcp-server/server.py                       # inspector
 python -m unittest discover -s mcp-server/tests
 ```
 
+On Intel Macs the latest `cryptography` (pulled in by `mcp`) has no prebuilt wheel. Install with `pip install --only-binary=cryptography -r requirements.txt` to get the newest version that has one.
+
 Data comes from `../../nyc-cre-signal/data/interim/sales.csv` (run that pipeline first) or `CRE_SALES_CSV`.
 
 To use it from an MCP client, register `<repo>/.venv/bin/python <repo>/mcp-server/server.py` as the command.

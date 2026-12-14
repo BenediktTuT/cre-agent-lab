@@ -15,9 +15,10 @@ def fake_csv() -> str:
         rows.append({"bbl": f"10070{i:05d}", "sale_date": d, "neighborhood": "CHELSEA", "asset_class": "multifamily",
                      "building_class_category": "08 RENTALS - ELEVATOR APARTMENTS", "sale_price": 1000 * (40 + i) * 1000,
                      "gross_square_feet": 40_000, "flag_nominal": False, "flag_portfolio": False,
-                     "flag_no_sqft": False, "flag_outlier": False, "valuation_ok": True, "numfloors": 8.0,
+                     "flag_no_sqft": False, "flag_outlier": False, "flag_too_cheap": False, "valuation_ok": True, "numfloors": 8.0,
                      "bldgarea": 40000, "bldgclass": "D7", "year_built": 1925})
     rows.append({**rows[0], "bbl": "1007099999", "sale_price": 10, "flag_nominal": True, "valuation_ok": False})
+    rows.append({**rows[0], "bbl": "1007088888", "sale_price": 400_000, "flag_too_cheap": True, "valuation_ok": False})
     rows.append({**rows[0], "bbl": "1007011001", "gross_square_feet": 0, "flag_no_sqft": True,
                  "valuation_ok": False, "numfloors": None, "bldgarea": None, "bldgclass": None})
     df = pd.DataFrame(rows)
@@ -39,6 +40,11 @@ class TestQueries(unittest.TestCase):
         self.assertFalse(rec["usable_for_ppsf"])
         self.assertTrue(any("deed transfer" in i for i in rec["issues"]))
 
+    def test_get_sale_flags_too_cheap(self):
+        r = queries.get_sale("1007088888", "2024-01-01")["records"][0]
+        self.assertFalse(r["usable_for_ppsf"])
+        self.assertTrue(any("partial interest" in i for i in r["issues"]))
+
     def test_get_sale_not_found(self):
         self.assertEqual(queries.get_sale("1007000000", "2020-01-01"), {"found": False})
 
@@ -55,7 +61,7 @@ class TestQueries(unittest.TestCase):
 
     def test_search_market_only_and_limit(self):
         r = queries.search_sales("chelsea", "multifamily", 2024, limit=500)
-        self.assertEqual(r["total"], 13)  # 12 valid + no-sqft row, nominal excluded
+        self.assertEqual(r["total"], 14)  # 12 valid + no-sqft + too-cheap row, nominal excluded
         self.assertLessEqual(r["returned"], queries.MAX_ROWS)
 
     def test_comps_abstains_when_thin(self):

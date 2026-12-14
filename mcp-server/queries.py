@@ -26,7 +26,7 @@ class QueryError(ValueError):
 def sales() -> pd.DataFrame:
     path = Path(os.environ.get("CRE_SALES_CSV", DEFAULT_DATA))
     if not path.exists():
-        raise QueryError(f"sales table not found at {path}; run nyc-cre-signal first or set CRE_SALES_CSV")
+        raise QueryError("sales table not found; run the nyc-cre-signal pipeline first or set CRE_SALES_CSV")
     df = pd.read_csv(path, dtype={"bbl": str}, low_memory=False)
     df["sale_date"] = pd.to_datetime(df["sale_date"])
     df["market"] = ~df["flag_nominal"] & ~df["flag_portfolio"]
@@ -68,6 +68,8 @@ def _issues(r) -> list[str]:
         out.append("same price and date on several lots: one price for a portfolio")
     if r["flag_no_sqft"]:
         out.append("no gross square feet on record")
+    if r.get("flag_too_cheap", False) is True or str(r.get("flag_too_cheap")).lower() == "true":
+        out.append("under $100/sqft: likely a partial interest or wrong square footage")
     if r.get("flag_outlier", False):
         out.append("$/sqft outside the 1st-99th percentile for its asset class")
     return out
