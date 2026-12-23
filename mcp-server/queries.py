@@ -68,6 +68,8 @@ def _issues(r) -> list[str]:
         out.append("same price and date on several lots: one price for a portfolio")
     if r["flag_no_sqft"]:
         out.append("no gross square feet on record")
+    if r.get("flag_condo_unit", False):
+        out.append("condo unit, not a whole building")
     if r.get("flag_too_cheap", False) is True or str(r.get("flag_too_cheap")).lower() == "true":
         out.append("under $100/sqft: likely a partial interest or wrong square footage")
     if r.get("flag_outlier", False):
