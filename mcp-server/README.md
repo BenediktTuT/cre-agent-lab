@@ -17,6 +17,15 @@ Design choices:
 - data problems are returned with the record instead of hidden, and `usable_for_ppsf` says whether a $/sqft can be quoted
 - thin comps return `null` with a reason rather than a number
 
+## Scopes
+
+| scope | tools |
+| --- | --- |
+| `market` | `cre_list_neighborhoods`, `cre_comps_median` |
+| `records` | `cre_get_sale`, `cre_search_sales`, `cre_building` |
+
+`CRE_SCOPES=market` starts the server with aggregates only. Tools outside the granted scopes aren't registered at all, and an unknown scope name stops the server from starting. Without the setting both are on, since everything here is public data. The server runs over stdio as a local process, so scopes come from its environment, the way the MCP spec asks for. A remote version would need the spec's HTTP authorization instead.
+
 ## Run
 
 From the repo root:
