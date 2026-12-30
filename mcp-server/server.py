@@ -1,8 +1,17 @@
 """MCP server over Manhattan sales. Read-only, stdio."""
+import sys
+from functools import lru_cache
+from pathlib import Path
+
 from mcp.server import MCPServer
 
 import queries
 import scopes
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "retrieval"))
+import search  # noqa: E402
+
+docs = lru_cache(maxsize=1)(search.load)
 
 
 def _safe(fn, *args, **kwargs):
@@ -39,6 +48,12 @@ def cre_comps_median(neighborhood: str, asset_class: str, as_of: str, months: in
 def cre_building(bbl: str) -> dict:
     """PLUTO attributes for a lot: building class, floors, areas, year built/altered."""
     return _safe(queries.building, bbl)
+
+
+def cre_docs_search(question: str) -> dict:
+    """Passages from the project docs: what a field, a check or a result means. found is false when the
+    docs don't cover the question."""
+    return docs().search(question[:500])
 
 
 def build(scope_list: str | None = None) -> MCPServer:

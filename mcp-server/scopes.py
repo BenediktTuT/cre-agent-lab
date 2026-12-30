@@ -4,6 +4,7 @@ import os
 SCOPES = {
     "market": ["cre_list_neighborhoods", "cre_comps_median"],               # aggregates
     "records": ["cre_get_sale", "cre_search_sales", "cre_building"],        # single sales and lots
+    "docs": ["cre_docs_search"],                                            # how the data was made
 }
 
 

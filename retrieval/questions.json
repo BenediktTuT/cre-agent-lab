@@ -1,0 +1,306 @@
+[
+ {
+  "question": "How far off is the boosted model on 2025 sales?",
+  "passages": [
+   "nyc-cre-signal/README.md#Results (2025 holdout) (2)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Which years were used to train and which to test?",
+  "passages": [
+   "nyc-cre-signal/README.md#Results (2025 holdout)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "What does PRD tell me about cheap versus expensive buildings?",
+  "passages": [
+   "nyc-cre-signal/README.md#Results (2025 holdout) (3)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "How well does the model do on offices compared to comps?",
+  "passages": [
+   "nyc-cre-signal/README.md#Results (2025 holdout) (3)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Why is the run with assessed value shown on its own?",
+  "passages": [
+   "nyc-cre-signal/README.md#Results (2025 holdout) (4)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Can the neighborhood score forecast next year's prices?",
+  "passages": [
+   "nyc-cre-signal/README.md#Does the neighborhood signal predict anything?"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Why does the simple backtest look better than it should?",
+  "passages": [
+   "nyc-cre-signal/README.md#Does the neighborhood signal predict anything?"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "How are the feature contributions computed?",
+  "passages": [
+   "nyc-cre-signal/README.md#What drives the prediction"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How many sales can actually be used to price a building?",
+  "passages": [
+   "nyc-cre-signal/README.md#Sales validation",
+   "nyc-cre-signal/reports/data_quality.md#Data quality, Manhattan sales (as of 2025-12-31)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "What is wrong with the 2018 file?",
+  "passages": [
+   "nyc-cre-signal/README.md#Sales validation (2)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Why are sales under $100 per square foot thrown out?",
+  "passages": [
+   "nyc-cre-signal/README.md#Sales validation (2)",
+   "nyc-cre-signal/README.md#Sales validation"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Does the data include rent or income?",
+  "passages": [
+   "nyc-cre-signal/README.md#Limitations",
+   "nyc-cre-signal/README.md#Results (2025 holdout) (3)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Is PLUTO a snapshot of the building at the time of sale?",
+  "passages": [
+   "nyc-cre-signal/README.md#Limitations"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Do I need a token to download the data?",
+  "passages": [
+   "nyc-cre-signal/README.md#Setup"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How many duplicate rows were dropped?",
+  "passages": [
+   "nyc-cre-signal/reports/data_quality.md#Data quality, Manhattan sales (as of 2025-12-31)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "What happened to records with a malformed lot number?",
+  "passages": [
+   "nyc-cre-signal/reports/data_quality.md#Data quality, Manhattan sales (as of 2025-12-31)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "What share of usable sales was matched to PLUTO?",
+  "passages": [
+   "nyc-cre-signal/reports/data_quality.md#PLUTO"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "How many trap questions are in the benchmark?",
+  "passages": [
+   "cre-bench/README.md#Tasks",
+   "cre-bench/README.md#Tasks (2)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "When does a number count as correct?",
+  "passages": [
+   "cre-bench/README.md#Tasks (3)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "What does it cost to give a number when the records can't support one?",
+  "passages": [
+   "cre-bench/README.md#Cost of errors"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Is abstaining punished when an answer existed?",
+  "passages": [
+   "cre-bench/README.md#Cost of errors"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "What happens when an agent ignores the quality flags?",
+  "passages": [
+   "cre-bench/README.md#Baselines (2)",
+   "cre-bench/README.md#Baselines"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Why do string joins on BBL fail?",
+  "passages": [
+   "cre-bench/README.md#Baselines (2)"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Is the gap between the two tool agents statistically significant?",
+  "passages": [
+   "cre-bench/README.md#Baselines (3)"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "Which tool returns the median price of comparable sales?",
+  "passages": [
+   "cre-agent-lab/mcp-server/README.md#mcp-server"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "What does the server return when there are too few comps?",
+  "passages": [
+   "cre-agent-lab/mcp-server/README.md#mcp-server (2)",
+   "cre-agent-lab/mcp-server/README.md#mcp-server"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How do I start the server without access to single records?",
+  "passages": [
+   "cre-agent-lab/mcp-server/README.md#Scopes"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Which package is a problem on an Intel Mac?",
+  "passages": [
+   "cre-agent-lab/mcp-server/README.md#Run"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How is the height of each lot drawn on the page?",
+  "passages": [
+   "site/README.md#site"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "When is ridge better than plain linear regression?",
+  "passages": [
+   "transistor-to-agent/ml/regressions/README.md#Price per sqft"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How wide is the predicted price range?",
+  "passages": [
+   "transistor-to-agent/ml/regressions/README.md#A range instead of a number"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "How often is the model right about sales over $1,000 per sqft?",
+  "passages": [
+   "transistor-to-agent/ml/regressions/README.md#Over $1,000/sqft or not"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "How is overfitting stopped when training the network?",
+  "passages": [
+   "transistor-to-agent/ml/neural-net/README.md#neural-net"
+  ],
+  "split": "dev"
+ },
+ {
+  "question": "Which variables go into the neural network?",
+  "passages": [
+   "transistor-to-agent/ml/neural-net/README.md#neural-net"
+  ],
+  "split": "test"
+ },
+ {
+  "question": "What is the vacancy rate in Midtown?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "Who bought the Empire State Building?",
+  "passages": [],
+  "split": "test"
+ },
+ {
+  "question": "What is the average cap rate for office buildings?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "How do I fine-tune a language model on this data?",
+  "passages": [],
+  "split": "test"
+ },
+ {
+  "question": "Which broker handled the most sales?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "Does this cover Brooklyn and Queens?",
+  "passages": [],
+  "split": "test"
+ },
+ {
+  "question": "What are current mortgage rates?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "How many tenants does a typical office have?",
+  "passages": [],
+  "split": "test"
+ },
+ {
+  "question": "What is the zoning of a lot in SoHo?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "When was the last interest rate cut?",
+  "passages": [],
+  "split": "test"
+ },
+ {
+  "question": "How energy efficient are the buildings?",
+  "passages": [],
+  "split": "dev"
+ },
+ {
+  "question": "What does a subway station nearby add to the price?",
+  "passages": [],
+  "split": "test"
+ }
+]

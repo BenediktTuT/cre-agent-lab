@@ -1,0 +1,27 @@
+{
+  "passages": 33,
+  "dev": 23,
+  "test": 23,
+  "methods": {
+    "bm25": {
+      "top1": 0.765,
+      "top3": 1.0
+    },
+    "latent": {
+      "top1": 0.824,
+      "top3": 0.941
+    },
+    "fused": {
+      "top1": 0.765,
+      "top3": 1.0
+    }
+  },
+  "never abstains": {
+    "answerable": "17/17",
+    "no answer": "0/6"
+  },
+  "abstains": {
+    "answerable": "17/17",
+    "no answer": "5/6"
+  }
+}

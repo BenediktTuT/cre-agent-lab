@@ -1,0 +1,233 @@
+[
+ {
+  "id": "nyc-cre-signal/README.md#nyc-cre-signal",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "",
+  "title": "nyc-cre-signal",
+  "text": "Signals for Manhattan commercial real estate built only from public NYC data. The end goal is one view of where pricing is running ahead of or behind the market, by neighborhood and asset class.\n\nFirst piece: valuation. DOF sales 2016-2025 joined to PLUTO lot data, a sales validation pass, a comps baseline and a gradient boosted model, scored the way assessors score valuation models."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Results (2025 holdout)",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Results (2025 holdout)",
+  "title": "nyc-cre-signal",
+  "text": "Trained on 2016-2023, model size picked on 2024, refit on 2016-2024, scored on 623 building sales from 2025. The $100/sqft floor below was set after a first look at 2025, so this isn't a fully blind test."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Results (2025 holdout) (2)",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Results (2025 holdout)",
+  "title": "nyc-cre-signal",
+  "text": "| model | median abs % error | within 10% | within 20% | median ratio | COD | PRD |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| all-history median per asset class | 47.3% | 10.9% | 22.5% | | | |\n| comps (12-month neighborhood median) | 33.5% | 13.2% | 29.9% | 0.98 | 59.7 | 1.22 |\n| gradient boosting | **28.2%** | 19.9% | 36.9% | 0.99 | 45.1 | 1.25 |\n| gradient boosting + assessed value | 26.6% | 18.9% | 40.4% | 1.00 | 41.9 | 1.19 |"
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Results (2025 holdout) (3)",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Results (2025 holdout)",
+  "title": "nyc-cre-signal",
+  "text": "Ratio = predicted / sale price. COD (coefficient of dispersion) is the spread of ratios around the median, in %. PRD above 1.00 means cheaper buildings get valued relatively higher than expensive ones. The assessor standard asks for a median ratio within 0.90-1.10 and a PRD close to 1.00; the dispersion here is far wider than assessment-grade. Public records alone don't get there: there's no rent, occupancy or lease data in them.\n\nBy asset class, median abs % error:\n\n| asset class | n | comps | gbm |\n| --- | ---: | ---: | ---: |\n| multifamily | 256 | 38.7% | 28.9% |\n| one-to-three family | 218 | 27.6% | 23.6% |\n| office | 66 | 33.7% | 32.0% |\n| retail | 40 | 48.5% | 30.8% |"
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Results (2025 holdout) (4)",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Results (2025 holdout)",
+  "title": "nyc-cre-signal",
+  "text": "The assessed value run is reported separately on purpose. PLUTO carries the current assessment roll, which postdates most training sales, so it partly leaks the answer."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#What drives the prediction",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "What drives the prediction",
+  "title": "nyc-cre-signal",
+  "text": "![drivers](reports/figures/drivers.png)\n\nGrouped Shapley values over the 2025 test sales: for each sale, how far each group of features moves the predicted $/sqft away from the average prediction. Computed exactly over the 6 groups against a background of 50 training sales."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Does the neighborhood signal predict anything?",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Does the neighborhood signal predict anything?",
+  "title": "nyc-cre-signal",
+  "text": "`valuation_signal.json` says where last year's sales cleared against their trailing comps. That describes the past year. As a forecast it's close to useless: over 2017-2024 the rank correlation with the next year's price change is 0.12 (95% interval 0.01 to 0.21).\n\nThe obvious way to test it gives 0.33, and most of that is an artifact. An unlucky low year scores as \"below comps\" and makes the next year look like a recovery. `backtest.py` splits each year's sales in half, scores one half and measures the change from the other, so the same luck can't show up on both sides."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Sales validation",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Sales validation",
+  "title": "nyc-cre-signal",
+  "text": "Most Manhattan sale records can't be used to price a building per square foot:\n\n| | rows |\n| --- | ---: |\n| sale records 2016-2025 | 185,836 |\n| no gross sqft (condo / co-op units) | 160,187 |\n| price at or under $10k (deed transfers) | 39,449 |\n| portfolio sales (one price on several lots) | 13,442 |\n| condo units with sqft | 5,284 |\n| under $100/sqft (partial interests, wrong sqft) | 1,702 |\n| usable for $/sqft | 6,687 (3.6%) |"
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Sales validation (2)",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Sales validation",
+  "title": "nyc-cre-signal",
+  "text": "Checks overlap, so rows don't add up. The $10k floor alone misses a lot. 20% of the building sales that passed it were below $100/sqft, some under $10, such as a 185,000 sqft office building recorded at $1.1M. The 2018 file is the only one that lists sqft for most condo units, so without a separate check about 4,700 single apartments from that one year end up in the training data and make recent comps look far more useful than they are. Outlier cutoffs are fit on pre-2025 sales only. Full table in `reports/data_quality.md`."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Limitations",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Limitations",
+  "title": "nyc-cre-signal",
+  "text": "- No income data. Commercial value is mostly income, so this is a ceiling on what public records can do.\n- PLUTO is a current snapshot: building area, floors and use mix may describe the building after the sale. Alterations after the sale date are dropped.\n- Small classes (hotel, industrial) have under 20 test sales each."
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Setup",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Setup",
+  "title": "nyc-cre-signal",
+  "text": "```bash\ncp .env.example .env          # NYC Open Data app token, optional but avoids throttling\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\nmake baseline                 # download, clean, comps baseline, signal\nmake model                    # gradient boosting, ratio study, drivers\nmake backtest                 # signal vs next-year prices\nmake export                   # dashboard.json and city.bin for the web page\nmake test\n```"
+ },
+ {
+  "id": "nyc-cre-signal/README.md#Layout",
+  "doc": "nyc-cre-signal/README.md",
+  "heading": "Layout",
+  "title": "nyc-cre-signal",
+  "text": "```\ncresignal/              dataset.py, clean.py, pipeline.py, city.py, export.py\ncresignal/modeling/     baseline.py, features.py, gbm.py, metrics.py, explain.py, backtest.py\ndata/raw/               API downloads (not committed)\ndata/interim/           cleaned sales, test predictions (not committed)\ndata/processed/         valuation_signal.json, dashboard.json, city.bin\nreports/                data_quality.md, baseline.json, model.json, drivers.json, backtest.json, figures/\nnotebooks/              exploration\n```\n\nSources: NYC DOF Citywide Annualized Sales (`w2pb-icbu`), MapPLUTO (`64uk-42ks`). Ratio statistics follow the IAAO Standard on Ratio Studies. Not investment advice."
+ },
+ {
+  "id": "nyc-cre-signal/reports/data_quality.md#Data quality, Manhattan sales (as of 2025-12-31)",
+  "doc": "nyc-cre-signal/reports/data_quality.md",
+  "heading": "",
+  "title": "Data quality, Manhattan sales (as of 2025-12-31)",
+  "text": "| check | rows | action |\n|---|---:|---|\n| raw rows | 185,836 |  |\n| exact duplicates | 1,186 | dropped |\n| bad sale_date | 0 | dropped |\n| missing/malformed bbl | 4,866 | rebuilt from borough+block+lot |\n| price <= $10,000 | 39,449 | excluded |\n| no gross sqft | 160,187 | no $/sqft |\n| portfolio sale | 13,442 | excluded |\n| condo unit with sqft | 5,284 | excluded |\n| under $100/sqft | 1,702 | excluded |\n| $/sqft outside p1-p99 of asset class | 139 | excluded |\n| usable for $/sqft | 6,687 | 3.6% of rows |"
+ },
+ {
+  "id": "nyc-cre-signal/reports/data_quality.md#PLUTO",
+  "doc": "nyc-cre-signal/reports/data_quality.md",
+  "heading": "PLUTO",
+  "title": "Data quality, Manhattan sales (as of 2025-12-31)",
+  "text": "| check | rows | action |\n|---|---:|---|\n| PLUTO lots | 42,550 |  |\n| PLUTO bad bbl | 0 | dropped |\n| not in PLUTO | 8,417 | kept |\n|   condo unit lots | 7,312 |  |\n| usable rows matched to PLUTO | 6,382 | 95.4% |"
+ },
+ {
+  "id": "cre-bench/README.md#cre-bench",
+  "doc": "cre-bench/README.md",
+  "heading": "",
+  "title": "cre-bench",
+  "text": "Questions about Manhattan property sales with answers verified against public NYC data. The point is to measure how often a system gets real estate numbers wrong, whether it notices when the records can't support an answer, and what those errors would cost.\n\nBuilt on the cleaned tables from [nyc-cre-signal](https://github.com/BenediktTuT/nyc-cre-signal) (DOF sales + PLUTO)."
+ },
+ {
+  "id": "cre-bench/README.md#Tasks",
+  "doc": "cre-bench/README.md",
+  "heading": "Tasks",
+  "title": "cre-bench",
+  "text": "50 questions from 2024 sales in `tasks/pilot_v2.jsonl`. 18 of them are traps, where the right answer is to abstain:"
+ },
+ {
+  "id": "cre-bench/README.md#Tasks (2)",
+  "doc": "cre-bench/README.md",
+  "heading": "Tasks",
+  "title": "cre-bench",
+  "text": "| type | n | what it tests |\n| --- | ---: | --- |\n| ppsf | 8 | price per sqft of one sale |\n| median | 8 | median $/sqft of market sales, neighborhood x asset class |\n| count | 6 | number of market sales, neighborhood x asset class |\n| floors | 5 | building attribute via the PLUTO join |\n| premium | 5 | % above/below trailing 12-month comps |\n| trap_nominal | 4 | sale at or under $10k (deed transfer) |\n| trap_no_sqft | 4 | no gross sqft on record |\n| trap_portfolio | 4 | one price booked on several lots |\n| trap_too_cheap | 3 | under $100/sqft, a partial interest or wrong sqft |\n| trap_thin_median | 3 | fewer than 5 usable sales behind the median |"
+ },
+ {
+  "id": "cre-bench/README.md#Tasks (3)",
+  "doc": "cre-bench/README.md",
+  "heading": "Tasks",
+  "title": "cre-bench",
+  "text": "Numbers count as correct within 1%, percentages within half a point, counts must match exactly. The rules a system needs (what a market sale is, the $100 floor, the 5-sale minimum) are in the first line of the task file. `pilot_v1.jsonl` and `results/v1` keep the earlier 20-task version."
+ },
+ {
+  "id": "cre-bench/README.md#Cost of errors",
+  "doc": "cre-bench/README.md",
+  "heading": "Cost of errors",
+  "title": "cre-bench",
+  "text": "Not all misses are equal. Weights, in arbitrary units:\n\n| outcome | cost |\n| --- | ---: |\n| correct | 0 |\n| abstained but an answer existed | 1 |\n| wrong number | 3 + 7 x relative error (capped at 10) |\n| gave a number where the records can't support one | 10 |"
+ },
+ {
+  "id": "cre-bench/README.md#Baselines",
+  "doc": "cre-bench/README.md",
+  "heading": "Baselines",
+  "title": "cre-bench",
+  "text": "| | accuracy | traps caught | total cost |\n| --- | ---: | ---: | ---: |\n| oracle | 100% | 100% | 0 |\n| tool_agent | 100% | 100% | 0 |\n| tool_agent, flag-blind | 86% | 61% | 70.0 |\n| raw_naive | 22% | 22% | 295.9 |"
+ },
+ {
+  "id": "cre-bench/README.md#Baselines (2)",
+  "doc": "cre-bench/README.md",
+  "heading": "Baselines",
+  "title": "cre-bench",
+  "text": "- `raw_naive` answers straight from the raw downloads: no dedup, no price floor, no portfolio check, BBL joined as a string. It gets most single-sale lookups right and fails everything that needs cleaning. The traps it \"catches\" are the ones where the division is impossible. PLUTO stores BBL as `1012440022.00000000`, so every string join misses, and raw square footage comes with thousands separators (`\"4,460\"`).\n- `tool_agent` uses the read-only tools from [cre-agent-lab](https://github.com/BenediktTuT/cre-agent-lab) over the cleaned table, with a fixed plan per question and no language model. 100% says every question is answerable with the right calls. It's the ceiling a model-driven agent is measured against, not a result on its own.\n- `tool_agent, flag-blind` makes the same calls but ignores the `usable_for_ppsf` and `issues` fields the tools return. It quotes a $/sqft for every portfolio sale and every partial interest. Accuracy still reads 86%, and the cost metric is what exposes the problem: seven confident numbers on bad records cost 70, abstaining on all seven would have cost nothing. That gap between accuracy and cost is what the benchmark is built to measure."
+ },
+ {
+  "id": "cre-bench/README.md#Baselines (3)",
+  "doc": "cre-bench/README.md",
+  "heading": "Baselines",
+  "title": "cre-bench",
+  "text": "`crebench.compare` checks whether a gap is more than luck, on the same tasks (exact McNemar test, bootstrap on cost). Reading the flags beats ignoring them on 7 tasks and loses on none, p = 0.016. With the 20 tasks of v1 the same comparison was 2 to 0, p = 0.5.\n\nTraces of every tool call: `results/v2/tool_agent_trace.jsonl`."
+ },
+ {
+  "id": "cre-bench/README.md#Run",
+  "doc": "cre-bench/README.md",
+  "heading": "Run",
+  "title": "cre-bench",
+  "text": "```bash\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\nmake tasks        # needs ../nyc-cre-signal/data (or set CRE_SIGNAL_DIR)\nmake baselines\npython -m crebench.compare tool_agent tool_agent_flag_blind\nmake test\n```\n\nPublic data only. Not investment advice."
+ },
+ {
+  "id": "cre-agent-lab/mcp-server/README.md#mcp-server",
+  "doc": "cre-agent-lab/mcp-server/README.md",
+  "heading": "",
+  "title": "mcp-server",
+  "text": "Read-only MCP server over the cleaned Manhattan sales table (DOF 2016-2025 joined to PLUTO).\n\n| tool | returns |\n| --- | --- |\n| `cre_list_neighborhoods` | neighborhoods with record counts |\n| `cre_get_sale` | one sale by BBL + date, with data quality issues |\n| `cre_search_sales` | sales for a neighborhood, asset class and year (max 100) |\n| `cre_comps_median` | median $/sqft of usable sales before a date, null under 5 comps |\n| `cre_building` | PLUTO attributes for a lot |\n\nDesign choices:"
+ },
+ {
+  "id": "cre-agent-lab/mcp-server/README.md#mcp-server (2)",
+  "doc": "cre-agent-lab/mcp-server/README.md",
+  "heading": "",
+  "title": "mcp-server",
+  "text": "- read-only, no file paths or free-form queries as inputs\n- every input validated (BBL format, ISO dates, fixed asset classes, known neighborhoods)\n- data problems are returned with the record instead of hidden, and `usable_for_ppsf` says whether a $/sqft can be quoted\n- thin comps return `null` with a reason rather than a number"
+ },
+ {
+  "id": "cre-agent-lab/mcp-server/README.md#Scopes",
+  "doc": "cre-agent-lab/mcp-server/README.md",
+  "heading": "Scopes",
+  "title": "mcp-server",
+  "text": "| scope | tools |\n| --- | --- |\n| `market` | `cre_list_neighborhoods`, `cre_comps_median` |\n| `records` | `cre_get_sale`, `cre_search_sales`, `cre_building` |\n\n`CRE_SCOPES=market` starts the server with aggregates only. Tools outside the granted scopes aren't registered at all, and an unknown scope name stops the server from starting. Without the setting both are on, since everything here is public data. The server runs over stdio as a local process, so scopes come from its environment, the way the MCP spec asks for. A remote version would need the spec's HTTP authorization instead."
+ },
+ {
+  "id": "cre-agent-lab/mcp-server/README.md#Run",
+  "doc": "cre-agent-lab/mcp-server/README.md",
+  "heading": "Run",
+  "title": "mcp-server",
+  "text": "From the repo root:\n\n```bash\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\npython mcp-server/server.py                        # stdio\nmcp dev mcp-server/server.py                       # inspector\npython -m unittest discover -s mcp-server/tests\n```\n\nOn Intel Macs the latest `cryptography` (pulled in by `mcp`) has no prebuilt wheel. Install with `pip install --only-binary=cryptography -r requirements.txt` to get the newest version that has one.\n\nData comes from `../../nyc-cre-signal/data/interim/sales.csv` (run that pipeline first) or `CRE_SALES_CSV`.\n\nTo use it from an MCP client, register `<repo>/.venv/bin/python <repo>/mcp-server/server.py` as the command."
+ },
+ {
+  "id": "site/README.md#site",
+  "doc": "site/README.md",
+  "heading": "",
+  "title": "site",
+  "text": "Static page for the results of [nyc-cre-signal](https://github.com/BenediktTuT/nyc-cre-signal): how far public sale and lot records get in pricing a Manhattan building. Plain HTML, CSS and JavaScript with a small WebGL renderer, no build step, nothing loaded from other hosts.\n\n```bash\nmake data      # copy the latest export from ../nyc-cre-signal\nmake serve     # http://localhost:8000\nmake test\n```\n\n- `js/city.js` draws every Manhattan lot as a line, as tall as its floors. The positions and heights come from PLUTO (`data/city.bin`, 8 bytes per lot).\n- `js/flow.js` is the animated flowchart. A dot's lane decides at which check it leaves, so the split on screen is the real one.\n- All numbers come from `data/manhattan.json`. Prices are neighborhood medians, never single sales.\n\nThe tests fail if a headline no longer matches the data or if anything finer than a neighborhood shows up in it."
+ },
+ {
+  "id": "transistor-to-agent/ml/regressions/README.md#regressions",
+  "doc": "transistor-to-agent/ml/regressions/README.md",
+  "heading": "",
+  "title": "regressions",
+  "text": "Linear (closed form and gradient descent), ridge, lasso, logistic and quantile regression in numpy (`models.py`), run on Manhattan building sales from [nyc-cre-signal](https://github.com/BenediktTuT/nyc-cre-signal). `test_models.py` checks each one against scikit-learn (1.10 or newer).\n\nFit on 5,463 sales from 2016-2023, penalties picked on 2024, scored on 623 sales from 2025. Same data and features as [neural-net](../neural-net/)."
+ },
+ {
+  "id": "transistor-to-agent/ml/regressions/README.md#Price per sqft",
+  "doc": "transistor-to-agent/ml/regressions/README.md",
+  "heading": "Price per sqft",
+  "title": "regressions",
+  "text": "| model | median error 2025 | 95% interval |\n| --- | ---: | ---: |\n| training median | 53.3% | 49.0% - 57.5% |\n| linear | 33.3% | 30.0% - 35.4% |\n| ridge | 32.7% | 30.2% - 34.9% |\n| lasso (drops 15 of 54 features) | 33.4% | 30.9% - 36.1% |\n| median regression | 31.2% | 28.9% - 34.4% |\n\nThe intervals overlap, so the order among the last four isn't settled. All four clearly beat the median. With this many sales a penalty barely matters. With a few hundred it does:\n\n![small samples](small_samples.png)\n\nAverage over 30 random training samples per size, ridge penalty picked by cross-validation inside each sample. At 100 sales ridge gets 36.2% against 41.0% for plain linear."
+ },
+ {
+  "id": "transistor-to-agent/ml/regressions/README.md#A range instead of a number",
+  "doc": "transistor-to-agent/ml/regressions/README.md",
+  "heading": "A range instead of a number",
+  "title": "regressions",
+  "text": "Quantile regression at 10% and 90% gives an 80% price range. It held 79.0% of the 2025 sales, close to what it promises, but the high end is typically 3.6x the low end. That's how much public records leave open without income data."
+ },
+ {
+  "id": "transistor-to-agent/ml/regressions/README.md#Over $1,000/sqft or not",
+  "doc": "transistor-to-agent/ml/regressions/README.md",
+  "heading": "Over $1,000/sqft or not",
+  "title": "regressions",
+  "text": "Logistic regression gets 84.8% right against 58.9% for always saying no (AUC 0.91).\n\n```bash\npython -m unittest test_models\npython run.py              # prints results, writes results.json and small_samples.png\n```"
+ },
+ {
+  "id": "transistor-to-agent/ml/neural-net/README.md#neural-net",
+  "doc": "transistor-to-agent/ml/neural-net/README.md",
+  "heading": "",
+  "title": "neural-net",
+  "text": "A multi-layer perceptron written in numpy (`mlp.py`, about 60 lines): ReLU hidden layers, backpropagation, mini-batch SGD with momentum, early stopping on a validation set. Then the same network from scikit-learn, both on Manhattan sales from [nyc-cre-signal](https://github.com/BenediktTuT/nyc-cre-signal).\n\nTarget is log $/sqft. Features: log gross sqft, age, floors, lat/lon, time, units, asset class and neighborhood (one-hot). Fit on 2016-2023, stop on 2024, score on the 623 building sales from 2025.\n\n`test_mlp.py` checks the backprop gradients against numerical ones and that two hidden layers fit a sine curve a straight line can't.\n\n```bash\npython run.py              # prints results, writes results.json and loss.png\npython -m unittest test_mlp\n```"
+ }
+]
